@@ -10,6 +10,7 @@ export type Drawer = {
   title?: React.ReactNode
   isOpen?: boolean
   children?: React.ReactNode
+  overClickClose?: boolean
 }
 
 interface DrawerState {
@@ -27,6 +28,7 @@ export const drawer = create<DrawerState>()(
         set({
           [ZUSTAND.Drawer]: {
             placement: 'bottom',
+            overClickClose: false,
 
             ...param,
             isOpen: true,

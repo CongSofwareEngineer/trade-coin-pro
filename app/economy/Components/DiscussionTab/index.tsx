@@ -28,7 +28,6 @@ const DiscussionTab = () => {
   const [keyword, setKeyword] = useState('')
   const [tag, setTag] = useState('')
   const [page, setPage] = useState(1)
-  const [expandedRows, setExpandedRows] = useState<number[]>([])
 
   const fields = useMemo(() => data?.fields || [], [data?.fields])
   const items = useMemo(() => data?.items || [], [data?.items])
@@ -76,9 +75,6 @@ const DiscussionTab = () => {
         />
       ),
     })
-
-  const toggleRow = (row: number) =>
-    setExpandedRows((previous) => (previous.includes(row) ? previous.filter((item) => item !== row) : [...previous, row]))
 
   const renderToolbar = () => (
     <div className='flex flex-col gap-4'>
@@ -200,13 +196,11 @@ const DiscussionTab = () => {
               <DiscussionTable
                 activeTag={tag}
                 canWrite={canWrite}
-                expandedRows={expandedRows}
                 fields={fields}
                 items={pageItems}
                 onDelete={openDelete}
                 onEdit={openForm}
                 onTagClick={setTag}
-                onToggleRow={toggleRow}
               />
             )}
 

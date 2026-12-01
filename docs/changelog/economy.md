@@ -1,5 +1,8 @@
 # Changelog — Economy
 
+## 2026-12-01
++ Ô sheet: dòng `+ ...` gắn làm dòng con của dòng phía trên (thụt 1 tab, chữ 0.9em); `https://...` trong text → link mở tab mới (FieldValue/index.tsx)
+
 ## 2026-11-27
 + Fix: sheet Thảo luận đọc nhầm `GOOGLE_SHEETS_ID` (sheet log chat) → bỏ fallback đó, chỉ `GOOGLE_ECONOMY_SHEET_ID` || `16YKbi…`, khớp source `hodiencong-info` (constants/economy.ts)
 + Fix: `GOOGLE_PRIVATE_KEY` bị bọc dấu `"` (Vercel không tự bỏ) → `crypto.sign` báo `DECODER routines::unsupported`; nay strip nháy + `\n` literal + ép newline cuối (services/Google/auth.ts)

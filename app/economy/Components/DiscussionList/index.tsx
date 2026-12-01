@@ -31,7 +31,6 @@ const DiscussionList = ({ fields, items, canWrite, activeTag, onTagClick, onEdit
         <li key={item.row} className='flex flex-col gap-4 bg-gray-800 border border-gray-700 rounded-lg p-5'>
           <div className='flex items-center gap-3 border-b border-gray-700 pb-3'>
             <div className='flex flex-1 flex-col gap-0.5'>
-              <span className='text-[11px] uppercase text-gray-500'>Dòng {item.row}</span>
               <span className='text-lg font-bold text-white'>{valueOf(item, headerField) || '—'}</span>
             </div>
 

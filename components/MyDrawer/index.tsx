@@ -74,7 +74,7 @@ const MyDrawer = () => {
         'fixed inset-0 w-screen h-screen bg-black/40 z-[9997] transition-opacity duration-300',
         visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       )}
-      onClick={() => closeDrawer()}
+      onClick={() => drawer?.overClickClose && closeDrawer()}
     >
       <div
         className={cn(

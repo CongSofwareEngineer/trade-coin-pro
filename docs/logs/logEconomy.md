@@ -41,7 +41,7 @@ Trang Kinh tế: 2 tab đọc / ghi trực tiếp vào 1 Google Sheet (thảo lu
 ## State And Flow
 
 - Tab active: `useState` trong `app/economy/page.tsx` (không đẩy lên URL như bên source cũ).
-- Tab thảo luận: `keyword`, `tag`, `page`, `expandedRows`.
+- Tab thảo luận: `keyword`, `tag`, `page` (bảng luôn hiện đủ nội dung, không còn thu gọn dòng).
 - Tab kiến thức: `keyword`, `activeId` (mục lục).
 - Form / confirm mở qua `useModal().openModal({ title, classNames, children })`; store giữ đúng element lúc mở nên
   mỗi form tự giữ pending state (`isPending`), báo lỗi inline, ghi xong `refetch()` rồi `closeModal()`.

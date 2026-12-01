@@ -31,7 +31,7 @@ export const modal = create<ModalState>()(
         const listModals = get().listModals
         const newModal = {
           showBtnClose: true,
-          overClickClose: true,
+          overClickClose: false,
           ...param,
         }
 
