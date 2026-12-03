@@ -57,29 +57,56 @@ const groupLines = (lines: Line[]) =>
     return groups
   }, [])
 
-/** Turn every "https://..." inside a line into a link that opens in a new tab. */
-const Linkify = ({ text }: { text: string }) => (
-  <>
-    {text.split(URL_REGEX).map((part, index) =>
-      /^https?:\/\//.test(part) ? (
-        <a
-          key={index}
-          className='break-all text-blue-400 underline underline-offset-4 hover:text-blue-300'
-          href={part}
-          rel='noopener noreferrer'
-          target='_blank'
-        >
-          Link
-        </a>
-      ) : (
-        part
-      )
-    )}
-  </>
+// "Link file \"Tên\": https://..." → the name itself becomes the link
+const LABELED_LINK = /^(.*?)\s*[:：]\s*(https?:\/\/\S+)$/
+const LINK_PREFIX = /^link(\s+file)?\s*/i
+const QUOTES = /^["'“”]+|["'“”]+$/g
+
+const linkLabel = (prefix: string) => {
+  const label = prefix.replace(LINK_PREFIX, '').replace(QUOTES, '').trim()
+
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return 'Link'
+  }
+}
+
+const ExternalLink = ({ href, label }: { href: string; label: string }) => (
+  <a
+    className='text-blue-400 underline decoration-blue-400/40 underline-offset-4 [overflow-wrap:anywhere] hover:text-blue-300 hover:decoration-blue-300'
+    href={href}
+    rel='noopener noreferrer'
+    target='_blank'
+    title={href}
+  >
+    {label}
+    <span aria-hidden className='ml-1 text-[0.85em]'>
+      ↗
+    </span>
+  </a>
 )
 
+/** Turn every "https://..." inside a line into a readable link that opens in a new tab. */
+const Linkify = ({ text }: { text: string }) => {
+  const labeled = text.match(LABELED_LINK)
+  const label = labeled ? linkLabel(labeled[1]) : ''
+
+  if (labeled && label) return <ExternalLink href={labeled[2]} label={label} />
+
+  return (
+    <>
+      {text.split(URL_REGEX).map((part, index) => (/^https?:\/\//.test(part) ? <ExternalLink key={index} href={part} label={hostOf(part)} /> : part))}
+    </>
+  )
+}
+
 const ArrowIcon = () => (
-  <svg aria-hidden className='shrink-0 w-4 h-4 mt-[0.2em] text-blue-400' fill='none' stroke='currentColor' strokeWidth={2.2} viewBox='0 0 24 24'>
+  <svg aria-hidden className='shrink-0 w-3.5 h-3.5' fill='none' stroke='currentColor' strokeWidth={2.4} viewBox='0 0 24 24'>
     <path d='M5 12h14M13 6l6 6-6 6' strokeLinecap='round' strokeLinejoin='round' />
   </svg>
 )
@@ -118,9 +145,12 @@ const GroupBlock = ({ group }: { group: Group }) => {
   // "=> ..." lines are the takeaway of the cell, so give them a callout instead of a raw arrow
   if (group.kind === 'conclusion') {
     return (
-      <div className='flex gap-2 px-3 py-2 bg-blue-500/10 border-l-2 border-blue-400 rounded-r-md'>
-        <ArrowIcon />
-        <div className='min-w-0 font-medium text-gray-100'>
+      <div className='flex flex-col gap-1 mt-1 px-3.5 py-2.5 bg-blue-500/10 border border-blue-500/20 border-l-[3px] border-l-blue-400 rounded-md'>
+        <span className='flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-400'>
+          <ArrowIcon />
+          Kết luận
+        </span>
+        <div className='min-w-0 font-semibold text-white'>
           <Linkify text={group.entry.text} />
           <SubLines subs={group.entry.subs} />
         </div>

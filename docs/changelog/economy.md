@@ -1,6 +1,8 @@
 # Changelog — Economy
 
 ## 2026-12-03
++ Link trong ô: `Link "Tên": https://...` → hiện `Tên ↗` làm link; URL trần → hiện domain thay chữ "Link" (FieldValue/index.tsx)
++ Mobile: card thảo luận cao > 280px bị thu gọn, nút mũi tên cạnh ngày + nút "Xem thêm / Thu gọn" ở cuối (DiscussionList/index.tsx)
 + Thêm thảo luận mới → chèn lên đầu (dòng 2, ngay dưới tiêu đề) thay vì append cuối sheet: `insertDimension` + ghi `RAW` (services/Google/sheets.ts)
 + Form thảo luận: cột tiêu đề ("Chủ đề thảo luận") luôn là textarea giống "Nhận định" (DiscussionForm/index.tsx)
 + Thêm cột bắt buộc "Ý kiến khác": sheet chưa có → form vẫn hiện ở cuối, ô tiêu đề được ghi vào sheet ở lần lưu kế tiếp; sheet mới tạo có sẵn cột này (constants/economy.ts, services/Google/sheets.ts)

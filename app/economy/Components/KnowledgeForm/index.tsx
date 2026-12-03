@@ -6,7 +6,8 @@ import useMedia from '@/hooks/useMedia'
 import EconomyApi from '@/services/EconomyApi'
 import { KnowledgeSection } from '@/types/economy'
 
-const INPUT_CLASS = 'w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500'
+const INPUT_CLASS =
+  'w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-[13px] md:text-[15px] text-white focus:outline-none focus:ring-2 focus:ring-blue-500'
 
 type Props = {
   /** Undefined means "append a new section" */

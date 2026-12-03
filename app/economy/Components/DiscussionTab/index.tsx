@@ -9,7 +9,6 @@ import Pagination from '../Pagination'
 import { EmptyState, ErrorState, LoadingState, NoticeState } from '../StateView'
 
 import { SearchIcon } from '@/components/Icons'
-import { BREAKPOINT_MOBILE } from '@/constants/app'
 import { ECONOMY_PAGE_SIZE } from '@/constants/economy'
 import { useEconomyDiscussions } from '@/hooks/tank-query/useEconomy'
 import useMedia from '@/hooks/useMedia'
@@ -22,7 +21,7 @@ import { cn } from '@/utils/functions'
 const DiscussionTab = () => {
   const { openModal, closeModal } = useModal()
   // Columns do not fit a phone, so below this width the records stack instead
-  const { isMobile } = useMedia(BREAKPOINT_MOBILE)
+  const { isMobile } = useMedia()
   const { data, isLoading, isFetching, isError, error, refetch } = useEconomyDiscussions()
 
   const [keyword, setKeyword] = useState('')

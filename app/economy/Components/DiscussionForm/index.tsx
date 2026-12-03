@@ -1,13 +1,30 @@
 'use client'
-import { FormEvent, useMemo, useState } from 'react'
+import { FormEvent, TextareaHTMLAttributes, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { ECONOMY_MAX_CELL_LENGTH } from '@/constants/economy'
-import useMedia from '@/hooks/useMedia'
 import EconomyApi from '@/services/EconomyApi'
 import { DiscussionField, DiscussionItem } from '@/types/economy'
 import { contentFields, isAutoDateField, isLongField, titleField } from '@/utils/economy'
 
-const INPUT_CLASS = 'w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500'
+/** Grows with its content (never below `rows`), so long cells are read in full without an inner scrollbar. */
+const AutoTextarea = ({ value, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) => {
+  const ref = useRef<HTMLTextAreaElement>(null)
+
+  useLayoutEffect(() => {
+    const textarea = ref.current
+
+    if (!textarea) return
+
+    // Reset first so the height can also shrink after deleting text
+    textarea.style.height = 'auto'
+    textarea.style.height = `${textarea.scrollHeight + textarea.offsetHeight - textarea.clientHeight}px`
+  }, [value])
+
+  return <textarea ref={ref} value={value} {...props} />
+}
+
+const INPUT_CLASS =
+  'w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-[13px] md:text-[15px] text-white focus:outline-none focus:ring-2 focus:ring-blue-500'
 
 const todayText = () => new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' })
 
@@ -25,8 +42,6 @@ type Props = {
  * adds the matching field here with no code change.
  */
 const DiscussionForm = ({ fields, item, refetch, onCancel, onSuccess }: Props) => {
-  const { isMobile } = useMedia()
-
   // Only the id column and the bookkeeping timestamps are left to the server
   const editableFields = useMemo(() => fields.filter((field) => field.role !== 'id' && !isAutoDateField(field)), [fields])
 
@@ -99,11 +114,11 @@ const DiscussionForm = ({ fields, item, refetch, onCancel, onSuccess }: Props) =
 
           {longKeys.includes(field.key) ? (
             <>
-              <textarea
-                className={`${INPUT_CLASS} resize-y custom-scrollbar`}
+              <AutoTextarea
+                className={`${INPUT_CLASS} resize-none overflow-hidden`}
                 id={`economy-${field.index}`}
                 maxLength={ECONOMY_MAX_CELL_LENGTH}
-                rows={isMobile ? 5 : 6}
+                rows={6}
                 value={values[field.key] || ''}
                 onChange={(event) => handleChange(field.key, event.target.value)}
               />

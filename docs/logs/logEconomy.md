@@ -75,7 +75,8 @@ Proxy giữ service account key ở server; mọi request đi qua `guardApi` (al
 ## Use Cases
 
 - **UC-X1** Xem danh sách thảo luận, tìm theo từ khoá, lọc theo tag, phân trang 15 dòng / trang.
-- **UC-X2** Mở rộng 1 dòng để xem đủ nội dung (desktop) hoặc xem dạng block (mobile).
+- **UC-X2** Xem dạng bảng (desktop) hoặc dạng block (mobile); block cao > 280px bị thu gọn, mở bằng nút mũi tên cạnh ngày hoặc "Xem thêm".
+- **UC-X2b** Dòng `=> ...` hiện thành khung "Kết luận"; `Link "Tên": url` hiện thành link `Tên ↗`.
 - **UC-X3** Thêm / sửa / xoá 1 chủ đề; cột ngày "Ngày tạo" / "Cập nhật" do server tự ghi.
 - **UC-X4** Xem tài liệu kiến thức theo mục lục, ước lượng thời gian đọc, tìm trong tiêu đề + nội dung.
 - **UC-X5** Thêm / sửa / xoá 1 mục kiến thức; nếu doc vừa bị người khác sửa → báo tải lại.
