@@ -105,12 +105,6 @@ const Linkify = ({ text }: { text: string }) => {
   )
 }
 
-const ArrowIcon = () => (
-  <svg aria-hidden className='shrink-0 w-3.5 h-3.5' fill='none' stroke='currentColor' strokeWidth={2.4} viewBox='0 0 24 24'>
-    <path d='M5 12h14M13 6l6 6-6 6' strokeLinecap='round' strokeLinejoin='round' />
-  </svg>
-)
-
 const SubLines = ({ subs }: { subs: string[] }) => {
   if (!subs.length) return null
 
@@ -142,18 +136,24 @@ const GroupBlock = ({ group }: { group: Group }) => {
     )
   }
 
-  // "=> ..." lines are the takeaway of the cell, so give them a callout instead of a raw arrow
+  // "=> ..." lines are the takeaway of the cell: just bold + accent color (<p>, since globals.css forces div text white)
   if (group.kind === 'conclusion') {
     return (
-      <div className='flex flex-col gap-1 mt-1 px-3.5 py-2.5 bg-blue-500/10 border border-blue-500/20 border-l-[3px] border-l-blue-400 rounded-md'>
-        <span className='flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-400'>
-          <ArrowIcon />
-          Kết luận
-        </span>
-        <div className='min-w-0 font-semibold text-white'>
+      <div>
+        <p className='font-bold text-amber-300'>
+          <svg
+            aria-hidden
+            className='inline-block w-[1em] h-[1em] mr-1.5 align-[-0.15em]'
+            fill='none'
+            stroke='currentColor'
+            strokeWidth={2.6}
+            viewBox='0 0 24 24'
+          >
+            <path d='M4 12h15M13 6l6 6-6 6' strokeLinecap='round' strokeLinejoin='round' />
+          </svg>
           <Linkify text={group.entry.text} />
-          <SubLines subs={group.entry.subs} />
-        </div>
+        </p>
+        <SubLines subs={group.entry.subs} />
       </div>
     )
   }
