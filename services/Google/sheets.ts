@@ -2,6 +2,7 @@ import { googleFetch } from './auth'
 
 import {
   ECONOMY_DEFAULT_HEADERS,
+  ECONOMY_EXTRA_HEADERS,
   ECONOMY_FIELD_ROLES,
   ECONOMY_FIRST_DATA_ROW,
   ECONOMY_MAX_CELL_LENGTH,
@@ -68,6 +69,22 @@ const buildFields = (headerRow: string[]): DiscussionField[] => {
     })
 }
 
+/**
+ * Adds the always-on columns the sheet does not have yet, right after its last header.
+ * `added` still has no header cell in the sheet: `writeHeaderCells` writes it on save.
+ */
+const withExtraFields = (fields: DiscussionField[]) => {
+  if (fields.length === 0) return { fields, added: [] as DiscussionField[] }
+
+  let nextIndex = Math.max(...fields.map((field) => field.index)) + 1
+
+  const added: DiscussionField[] = ECONOMY_EXTRA_HEADERS.filter(
+    (header) => !fields.some((field) => field.key.trim().toLowerCase() === header.toLowerCase())
+  ).map((header) => ({ key: header, index: nextIndex++, role: roleOf(header) }))
+
+  return { fields: [...fields, ...added], added }
+}
+
 const readRange = async (range: string) => {
   const { title } = await getFirstSheet()
   const encoded = encodeURIComponent(`${title}!${range}`)
@@ -79,7 +96,7 @@ const readRange = async (range: string) => {
 export const readDiscussions = async () => {
   const rows = await readRange(ECONOMY_SHEET_READ_RANGE)
   const headerRow = rows[0] || []
-  const fields = buildFields(headerRow)
+  const { fields, added } = withExtraFields(buildFields(headerRow))
 
   const items: DiscussionItem[] = rows.slice(1).reduce<DiscussionItem[]>((list, row, offset) => {
     const values: Record<string, string> = {}
@@ -98,14 +115,33 @@ export const readDiscussions = async () => {
     return list
   }, [])
 
-  return { fields, items }
+  return { fields, items, added }
+}
+
+const writeHeaderCells = async (fields: DiscussionField[]) => {
+  if (fields.length === 0) return
+
+  const { title } = await getFirstSheet()
+
+  for (const field of fields) {
+    const range = encodeURIComponent(`${title}!${columnLetter(field.index)}1`)
+
+    await googleFetch(sheetUrl(`/values/${range}?valueInputOption=RAW&includeValuesInResponse=false`), {
+      method: 'PUT',
+      body: JSON.stringify({ values: [[field.key]] }),
+    })
+  }
 }
 
 /** Writes the default header row the first time, so an empty sheet still gets a usable form. */
 export const ensureHeaders = async () => {
-  const { fields } = await readDiscussions()
+  const { fields, added } = await readDiscussions()
 
-  if (fields.length > 0) return fields
+  if (fields.length > 0) {
+    await writeHeaderCells(added)
+
+    return fields
+  }
 
   const { title } = await getFirstSheet()
   const range = encodeURIComponent(`${title}!A1`)
@@ -179,9 +215,11 @@ export const createDiscussion = async (values: Record<string, string>) => {
 export const updateDiscussion = async (rowNumber: number, values: Record<string, string>) => {
   if (!Number.isInteger(rowNumber) || rowNumber < ECONOMY_FIRST_DATA_ROW) throw new Error('Invalid row')
 
-  const { fields } = await readDiscussions()
+  const { fields, added } = await readDiscussions()
 
   if (fields.length === 0) throw new Error('Sheet has no header row')
+
+  await writeHeaderCells(added)
 
   const { title } = await getFirstSheet()
   const existing = (await readRange(`A${rowNumber}:Z${rowNumber}`))[0] || []

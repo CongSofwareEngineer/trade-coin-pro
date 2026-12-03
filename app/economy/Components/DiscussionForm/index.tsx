@@ -48,10 +48,10 @@ const DiscussionForm = ({ fields, item, refetch, onCancel, onSuccess }: Props) =
   const [error, setError] = useState('')
   const [isPending, setIsPending] = useState(false)
 
-  // Decided once: switching an input to a textarea mid typing would drop focus
+  // Decided once: switching an input to a textarea mid typing would drop focus. The headline is always a textarea.
   const longKeys = useMemo(
-    () => editableFields.filter((field) => isLongField(field, initialValues[field.key])).map((field) => field.key),
-    [editableFields, initialValues]
+    () => editableFields.filter((field) => field.key === headline?.key || isLongField(field, initialValues[field.key])).map((field) => field.key),
+    [editableFields, headline, initialValues]
   )
 
   const handleChange = (key: string, value: string) => setValues((previous) => ({ ...previous, [key]: value }))

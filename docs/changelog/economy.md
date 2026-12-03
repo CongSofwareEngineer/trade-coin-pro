@@ -1,5 +1,9 @@
 # Changelog — Economy
 
+## 2026-12-03
++ Form thảo luận: cột tiêu đề ("Chủ đề thảo luận") luôn là textarea giống "Nhận định" (DiscussionForm/index.tsx)
++ Thêm cột bắt buộc "Ý kiến khác": sheet chưa có → form vẫn hiện ở cuối, ô tiêu đề được ghi vào sheet ở lần lưu kế tiếp; sheet mới tạo có sẵn cột này (constants/economy.ts, services/Google/sheets.ts)
+
 ## 2026-12-01
 + Ô sheet: dòng `+ ...` gắn làm dòng con của dòng phía trên (thụt 1 tab, chữ 0.9em); `https://...` trong text → link mở tab mới (FieldValue/index.tsx)
 

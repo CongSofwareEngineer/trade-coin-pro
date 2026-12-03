@@ -33,7 +33,10 @@ export const ECONOMY_MAX_DOC_TEXT_LENGTH = 20000 as number
 export const ECONOMY_MAX_TITLE_LENGTH = 300 as number
 
 // Headers written the first time, only when the sheet has no header row yet.
-export const ECONOMY_DEFAULT_HEADERS = ['Chủ đề', 'Nội dung', 'Người đăng', 'Thẻ', 'Trạng thái', 'Ngày tạo', 'Cập nhật'] as const
+export const ECONOMY_DEFAULT_HEADERS = ['Chủ đề', 'Nội dung', 'Ý kiến khác', 'Người đăng', 'Thẻ', 'Trạng thái', 'Ngày tạo', 'Cập nhật'] as const
+
+// Columns the form always shows. Missing from an existing sheet → shown at the end, header cell written on the next save.
+export const ECONOMY_EXTRA_HEADERS = ['Ý kiến khác'] as const
 
 // Maps a header cell to the role it plays in the UI, so the page keeps working
 // whatever the owner renames the columns to. First match wins, order matters.
