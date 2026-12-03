@@ -91,7 +91,7 @@ const MyModal = () => {
             {modal.showBtnClose && (
               <div className='absolute z-10 right-4 top-4 flex justify-end'>
                 <button
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-gray-400 cursor-pointer hover:text-white transition-colors'
                   type='button'
                   onClick={() => {
                     closeModal()
@@ -100,7 +100,7 @@ const MyModal = () => {
                     }
                   }}
                 >
-                  <CloseIcon className='size-5 cursor-pointer' />
+                  <CloseIcon className='size-7 cursor-pointer' />
                 </button>
               </div>
             )}
