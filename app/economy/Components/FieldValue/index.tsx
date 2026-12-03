@@ -5,15 +5,17 @@ import { cn } from '@/utils/functions'
 
 const BULLET = /^\s*[-*•]\s+/
 const SUB = /^\s*\+\s*/
+const CONCLUSION = /^\s*(=>|->|⇒|→)\s*/
 const URL_REGEX = /(https?:\/\/[^\s]+)/g
 
-type LineKind = 'bullet' | 'sub' | 'text'
+type LineKind = 'bullet' | 'sub' | 'conclusion' | 'text'
 
 type Line = { text: string; kind: LineKind }
 
 const kindOf = (raw: string): LineKind => {
   if (BULLET.test(raw)) return 'bullet'
   if (SUB.test(raw)) return 'sub'
+  if (CONCLUSION.test(raw)) return 'conclusion'
 
   return 'text'
 }
@@ -23,12 +25,12 @@ const parseLines = (value: string): Line[] =>
   value
     .replace(/\r\n?/g, '\n')
     .split('\n')
-    .map((raw) => ({ text: raw.replace(BULLET, '').replace(SUB, '').trim(), kind: kindOf(raw) }))
+    .map((raw) => ({ text: raw.replace(BULLET, '').replace(SUB, '').replace(CONCLUSION, '').trim(), kind: kindOf(raw) }))
     .filter((line) => line.text.length > 0)
 
 type Entry = { text: string; subs: string[] }
 
-type Group = { kind: 'list'; items: Entry[] } | { kind: 'text'; entry: Entry }
+type Group = { kind: 'list'; items: Entry[] } | { kind: 'text' | 'conclusion'; entry: Entry }
 
 const groupLines = (lines: Line[]) =>
   lines.reduce<Group[]>((groups, line) => {
@@ -37,7 +39,7 @@ const groupLines = (lines: Line[]) =>
     // "+ ..." belongs to the line right above it (bullet item or plain text)
     if (line.kind === 'sub') {
       if (last?.kind === 'list') last.items[last.items.length - 1].subs.push(line.text)
-      else if (last?.kind === 'text') last.entry.subs.push(line.text)
+      else if (last) last.entry.subs.push(line.text)
       else groups.push({ kind: 'text', entry: { text: '', subs: [line.text] } })
 
       return groups
@@ -50,7 +52,7 @@ const groupLines = (lines: Line[]) =>
       return groups
     }
 
-    groups.push({ kind: 'text', entry: { text: line.text, subs: [] } })
+    groups.push({ kind: line.kind, entry: { text: line.text, subs: [] } })
 
     return groups
   }, [])
@@ -76,6 +78,12 @@ const Linkify = ({ text }: { text: string }) => (
   </>
 )
 
+const ArrowIcon = () => (
+  <svg aria-hidden className='shrink-0 w-4 h-4 mt-[0.2em] text-blue-400' fill='none' stroke='currentColor' strokeWidth={2.2} viewBox='0 0 24 24'>
+    <path d='M5 12h14M13 6l6 6-6 6' strokeLinecap='round' strokeLinejoin='round' />
+  </svg>
+)
+
 const SubLines = ({ subs }: { subs: string[] }) => {
   if (!subs.length) return null
 
@@ -90,6 +98,45 @@ const SubLines = ({ subs }: { subs: string[] }) => {
         </li>
       ))}
     </ul>
+  )
+}
+
+const GroupBlock = ({ group }: { group: Group }) => {
+  if (group.kind === 'list') {
+    return (
+      <ul className='flex flex-col gap-1.5 list-disc pl-5'>
+        {group.items.map((entry, itemIndex) => (
+          <li key={itemIndex} className='marker:text-blue-400'>
+            <Linkify text={entry.text} />
+            <SubLines subs={entry.subs} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  // "=> ..." lines are the takeaway of the cell, so give them a callout instead of a raw arrow
+  if (group.kind === 'conclusion') {
+    return (
+      <div className='flex gap-2 px-3 py-2 bg-blue-500/10 border-l-2 border-blue-400 rounded-r-md'>
+        <ArrowIcon />
+        <div className='min-w-0 font-medium text-gray-100'>
+          <Linkify text={group.entry.text} />
+          <SubLines subs={group.entry.subs} />
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      {group.entry.text && (
+        <p>
+          <Linkify text={group.entry.text} />
+        </p>
+      )}
+      <SubLines subs={group.entry.subs} />
+    </div>
   )
 }
 
@@ -142,27 +189,9 @@ const FieldValue = ({ item, field, activeTag = '', onTagClick }: Props) => {
 
   return (
     <div className='flex flex-col gap-2 leading-relaxed'>
-      {groups.map((group, index) =>
-        group.kind === 'list' ? (
-          <ul key={index} className='flex flex-col gap-1.5 list-disc pl-5'>
-            {group.items.map((entry, itemIndex) => (
-              <li key={itemIndex} className='marker:text-blue-400'>
-                <Linkify text={entry.text} />
-                <SubLines subs={entry.subs} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div key={index}>
-            {group.entry.text && (
-              <p>
-                <Linkify text={group.entry.text} />
-              </p>
-            )}
-            <SubLines subs={group.entry.subs} />
-          </div>
-        )
-      )}
+      {groups.map((group, index) => (
+        <GroupBlock key={index} group={group} />
+      ))}
     </div>
   )
 }
