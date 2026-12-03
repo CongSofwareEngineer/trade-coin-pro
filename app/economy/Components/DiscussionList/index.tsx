@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import FieldValue from '../FieldValue'
 
-import { EditIcon } from '@/components/Icons'
+import { ChevronDownIcon, EditIcon } from '@/components/Icons'
 import { DiscussionField, DiscussionItem } from '@/types/economy'
 import { isAutoDateField, valueOf } from '@/utils/economy'
 import { cn } from '@/utils/functions'
@@ -26,19 +26,6 @@ type CardProps = Omit<Props, 'fields' | 'items'> & {
   headerField?: DiscussionField
   bodyFields: DiscussionField[]
 }
-
-const ChevronIcon = ({ isUp }: { isUp: boolean }) => (
-  <svg
-    aria-hidden
-    className={cn('w-4 h-4 transition-transform', isUp && 'rotate-180')}
-    fill='none'
-    stroke='currentColor'
-    strokeWidth={2.2}
-    viewBox='0 0 24 24'
-  >
-    <path d='M6 9l6 6 6-6' strokeLinecap='round' strokeLinejoin='round' />
-  </svg>
-)
 
 const DiscussionCard = ({ item, headerField, bodyFields, canWrite, activeTag, onTagClick, onEdit, onDelete }: CardProps) => {
   const cardRef = useRef<HTMLLIElement>(null)
@@ -83,7 +70,7 @@ const DiscussionCard = ({ item, headerField, bodyFields, canWrite, activeTag, on
               type='button'
               onClick={handleToggle}
             >
-              <ChevronIcon isUp={isExpanded} />
+              <ChevronDownIcon className={cn('w-4 h-4 transition-transform', isExpanded && 'rotate-180')} />
             </button>
           )}
 
@@ -133,7 +120,7 @@ const DiscussionCard = ({ item, headerField, bodyFields, canWrite, activeTag, on
           onClick={handleToggle}
         >
           {isExpanded ? 'Thu gọn' : 'Xem thêm'}
-          <ChevronIcon isUp={isExpanded} />
+          <ChevronDownIcon className={cn('w-4 h-4 transition-transform', isExpanded && 'rotate-180')} />
         </button>
       )}
     </li>

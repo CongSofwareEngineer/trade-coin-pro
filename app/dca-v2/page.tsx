@@ -6,6 +6,7 @@ import { read, utils } from 'xlsx'
 import DcaHelper from './helpers'
 import { DcaTokenConfig, History, Result, Token } from './type'
 
+import { ChartBarIcon, RefreshIcon } from '@/components/Icons'
 import { deepClone } from '@/index'
 
 const DCA = () => {
@@ -216,13 +217,7 @@ const DCA = () => {
 
                   {isUploading && (
                     <div className='ml-4 animate-spin'>
-                      <svg className='w-5 h-5 text-blue-500' fill='none' stroke='currentColor' strokeWidth={2} viewBox='0 0 24 24'>
-                        <path
-                          d='M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99'
-                          strokeLinecap='round'
-                          strokeLinejoin='round'
-                        />
-                      </svg>
+                      <RefreshIcon className='w-5 h-5 text-blue-500' />
                     </div>
                   )}
 
@@ -470,13 +465,7 @@ const DCA = () => {
             ) : (
               <div className='text-center py-12'>
                 <div className='w-16 h-16 mx-auto mb-4 bg-gray-700/50 rounded-full flex items-center justify-center'>
-                  <svg className='w-8 h-8 text-gray-500' fill='none' stroke='currentColor' strokeWidth={1.5} viewBox='0 0 24 24'>
-                    <path
-                      d='M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'
-                      strokeLinecap='round'
-                      strokeLinejoin='round'
-                    />
-                  </svg>
+                  <ChartBarIcon className='w-8 h-8 text-gray-500' />
                 </div>
                 <h3 className='text-lg font-medium text-gray-400 mb-2'>Chưa có dữ liệu</h3>
                 <p className='text-sm text-gray-500'>Upload file dữ liệu để xem kết quả phân tích DCA V2</p>
