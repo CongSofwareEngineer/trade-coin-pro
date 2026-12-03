@@ -54,7 +54,7 @@ Trang Kinh tế: 2 tab đọc / ghi trực tiếp vào 1 Google Sheet (thảo lu
 | Method | Endpoint | Việc |
 |---|---|---|
 | GET | `/api/economy/discussions` | Đọc header row → `fields`, data rows → `items`, kèm `sheetUrl`, `canWrite` |
-| POST | `/api/economy/discussions` | Append 1 dòng (`INSERT_ROWS`, `valueInputOption=RAW`) |
+| POST | `/api/economy/discussions` | Chèn 1 dòng lên đầu (dòng 2, dưới tiêu đề) bằng `insertDimension`, rồi ghi `valueInputOption=RAW` |
 | PUT | `/api/economy/discussions` | Ghi lại dòng `row` |
 | DELETE | `/api/economy/discussions` | `deleteDimension` dòng `row` |
 | GET | `/api/economy/knowledge` | Đọc doc (`includeTabsContent=true`) → `intro`, `sections`, `revisionId` |

@@ -198,14 +198,30 @@ const buildRow = (fields: DiscussionField[], values: Record<string, string>, isC
 
 export const createDiscussion = async (values: Record<string, string>) => {
   const fields = await ensureHeaders()
-  const { title } = await getFirstSheet()
-  const range = encodeURIComponent(`${title}!A1`)
+  const { sheetId, title } = await getFirstSheet()
   const row = buildRow(fields, values, true)
+  const targetRow = ECONOMY_FIRST_DATA_ROW
+  const lastColumn = columnLetter(row.length - 1)
+  const range = encodeURIComponent(`${title}!A${targetRow}:${lastColumn}${targetRow}`)
+
+  // Newest on top: open an empty row right under the header, then fill it
+  await googleFetch(sheetUrl(':batchUpdate'), {
+    method: 'POST',
+    body: JSON.stringify({
+      requests: [
+        {
+          insertDimension: {
+            range: { sheetId, dimension: 'ROWS', startIndex: targetRow - 1, endIndex: targetRow },
+            inheritFromBefore: false,
+          },
+        },
+      ],
+    }),
+  })
 
   // RAW keeps user text as text — a leading "=" can never run as a sheet formula.
-  // INSERT_ROWS appends below the data instead of overwriting anything.
-  await googleFetch(sheetUrl(`/values/${range}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`), {
-    method: 'POST',
+  await googleFetch(sheetUrl(`/values/${range}?valueInputOption=RAW`), {
+    method: 'PUT',
     body: JSON.stringify({ values: [row] }),
   })
 
