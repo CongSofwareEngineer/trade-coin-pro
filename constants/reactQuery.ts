@@ -11,4 +11,5 @@ export const QUERY_KEY = {
   OpenInterest: 'OpenInterest',
   EconomyDiscussion: 'EconomyDiscussion',
   EconomyKnowledge: 'EconomyKnowledge',
+  UserDca: 'UserDca',
 }

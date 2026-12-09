@@ -4,6 +4,7 @@ import { IFetch, ReturnData } from './type'
 
 import { COOKIE_KEYS } from '@/constants/cookie'
 import { getCookie } from '@/Cookie'
+import AuthApi from '@/services/AuthApi'
 
 // import { showNotificationError } from '@/utils/Notification/index'
 
@@ -54,12 +55,14 @@ export default async function fetcher<T = any>(options: IFetch): Promise<ReturnD
     if (typeof auth === 'string') {
       headersConfig.set('Authorization', `Bearer ${auth}`)
     } else {
-      const accessToken = await getCookie(COOKIE_KEYS.AccessToken)
+      // chưa có access token → thử refresh trước khi báo lỗi
+      const accessToken = (await getCookie(COOKIE_KEYS.AccessToken)) || (await AuthApi.refreshToken())
 
       if (accessToken) {
         headersConfig.set('Authorization', `Bearer ${accessToken}`)
       } else {
         console.error('Access token not found!')
+        await AuthApi.logout()
         if (throwError) {
           throw new Error('Access token not found!')
         }
@@ -81,7 +84,27 @@ export default async function fetcher<T = any>(options: IFetch): Promise<ReturnD
 
   const resFetch = await fetch(callUrl.href, fetchInit)
 
+  // access token hết hạn → refresh 1 lần rồi gọi lại với token mới (auth dạng string nên không lặp lại nhánh này)
+  if (resFetch.status === 401 && auth === true) {
+    const newAccessToken = await AuthApi.refreshToken()
+
+    if (newAccessToken) return fetcher<T>({ ...options, auth: newAccessToken })
+
+    await AuthApi.logout()
+    if (throwError) {
+      throw new Error('Phiên đăng nhập đã hết hạn')
+    }
+
+    return null
+  }
+
   const resJson = await resFetch.json()
+
+  if (!resFetch.ok && throwError) {
+    const message = Array.isArray(resJson?.message) ? resJson?.message.join(', ') : resJson?.message
+
+    throw new Error(message || `Request failed (${resFetch.status})`)
+  }
 
   if (!isEmpty(resJson)) {
     return {

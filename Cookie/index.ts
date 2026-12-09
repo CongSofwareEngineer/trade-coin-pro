@@ -31,7 +31,7 @@ export async function getCookie<T = CookieValue>(key: COOKIE_KEYS): Promise<T | 
   }
 }
 
-export async function setCookie(key: COOKIE_KEYS, value: CookieValue): Promise<boolean> {
+export async function setCookie(key: COOKIE_KEYS, value: CookieValue, options: { httpOnly?: boolean; maxAge?: number } = {}): Promise<boolean> {
   try {
     const ck = await cookies()
 
@@ -39,6 +39,7 @@ export async function setCookie(key: COOKIE_KEYS, value: CookieValue): Promise<b
       //expires 5 years
       maxAge: 60 * 60 * 24 * 365 * 5, // 5 years in seconds
       secure: process.env.NODE_ENV === 'production', // Use secure cookies in production
+      ...options,
     })
 
     return true

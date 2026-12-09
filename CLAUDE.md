@@ -67,6 +67,9 @@ Path alias: `@/*` → repo root (`tsconfig.json`). There is no `src/`.
 | `/uni` | `app/uni/page.tsx` + `client.tsx` | Uniswap v4 pool state / quotes on Base (client-only gate) |
 | `/secure` | `app/secure/page.tsx` | Encrypt / decrypt helper UI on top of `/api/secure/*` |
 | `/economy` | `app/economy/page.tsx` | Kinh tế: tab Thảo luận (Google Sheets) + Kiến thức (Google Docs) qua `/api/economy/*` |
+| `/login` | `app/login/page.tsx` + `client.tsx` | Đăng nhập DCA bot (phone + password), token → cookie httpOnly |
+| `/test-pool` | `app/(private)/test-pool/page.tsx` | Gọi `GET /dca/test-pool` (swap thử V3 / V4), cần đăng nhập |
+| `/user-dca` | `app/(private)/user-dca/page.tsx` | CRUD config `UserDCA` của bot (pause, vốn, xoá), cần đăng nhập |
 
 ### Reference Implementations (copy these shapes)
 
@@ -171,9 +174,12 @@ Path alias: `@/*` → repo root (`tsconfig.json`). There is no `src/`.
   - Hooks return a **flattened object** (`{ data, isLoading, refetch, ...helpers }`), not the raw `useQuery` result.
   - `enabled: !!param` for every dependent query. Writes are plain async handlers; refresh with `refetch()`.
 - `QueryClient` defaults live in `components/ReactQueryProvider` (`retry: 1`, `networkMode: 'online'`).
-- The DCA bot backend is the Koyeb host hard-coded in `hooks/tank-query/*`
-  (`https://exuberant-jade-diencong-6e4aa722.koyeb.app`, endpoints `/dca/all`, `/dca/price`, `/user-dca/all`).
-  There is no API base-URL config yet; if you add one, put it in `configs/app.ts` and update all three hooks.
+- The DCA bot backend is the Koyeb host (`https://exuberant-jade-diencong-6e4aa722.koyeb.app`, source `Nestjs/server-dca-nestjs`).
+  New code uses `DCA_BOT_API_URL` from `constants/dcaBot.ts`; the three older hooks in `hooks/tank-query/*` still hard-code it.
+- **Auth**: pages under `app/(private)/` are gated by `app/(private)/layout.tsx` (cookie `RefreshToken`, else `/login`).
+  Guarded backend calls use `fetcher({ auth: true })` → `Authorization: Bearer <AccessToken cookie>`; on 401 the fetcher
+  refreshes once via `services/AuthApi` and retries, else logs out. Never rely on the backend's own `tokenAccess` cookie
+  (cross-site, blocked). Bot calls go through `services/DcaBotApi`. See `docs/logs/logAuth.md`.
 - Binance klines are proxied through `app/api/klines/route.ts` — the browser calls `/api/klines`
   (`BINANCE_ENDPOINT.KlinesProxy`), never `api.binance.com` (CORS). `BINANCE_ENDPOINT.Klines` is server-side only.
   The DCA bot host (`DCA_BOT_API_URL`, Koyeb) is **not** proxied — it has no CORS problem, keep the direct calls.
@@ -243,6 +249,9 @@ Path alias: `@/*` → repo root (`tsconfig.json`). There is no `src/`.
 | `/trade-info` Fear & Greed panel (`/api/fear-greed` proxy) | `docs/logs/logTradeInfoFearGreed.md` |
 | `/trade-info` Funding Rate / Open Interest / ví mới + fallback Bybit | `docs/logs/logTradeInfoDerivatives.md` |
 | `/economy` Thảo luận (Google Sheets) + Kiến thức (Google Docs) | `docs/logs/logEconomy.md` |
+| Đăng nhập + cổng `(private)` + refresh token | `docs/logs/logAuth.md` |
+| `/test-pool` gọi `GET /dca/test-pool` | `docs/logs/logTestPool.md` |
+| `/user-dca` CRUD config `UserDCA` | `docs/logs/logUserDca.md` |
 
 ## 10. Logic Changelog (required)
 
