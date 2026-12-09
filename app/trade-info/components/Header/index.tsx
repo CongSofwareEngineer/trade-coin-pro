@@ -1,5 +1,9 @@
+import Link from 'next/link'
+
 import LoadingSpinner from '../LoadingSpinner'
 import { UserConfig } from '../../type'
+
+import { PRIVATE_NAV } from '@/constants/dcaBot'
 
 type Props = {
   users: UserConfig[]
@@ -32,7 +36,16 @@ const Header = ({
     <div className='bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6 mb-6'>
       <div className='flex justify-between items-center mb-4'>
         <h1 className='text-lg font-semibold text-white'>Trade History</h1>
-        <div className='flex gap-3'>
+        <div className='flex flex-wrap gap-3'>
+          {PRIVATE_NAV.map((item) => (
+            <Link
+              key={item.href}
+              className='px-4 py-2 bg-gray-700 hover:bg-gray-600 border border-gray-600 text-white rounded-lg transition-colors shadow-lg flex items-center'
+              href={item.href}
+            >
+              {item.label}
+            </Link>
+          ))}
           <button
             className='px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-lg flex items-center gap-2'
             onClick={onOpenSettings}

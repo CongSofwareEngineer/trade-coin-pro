@@ -20,6 +20,9 @@ const PrivateHeader = () => {
   return (
     <header className='flex flex-wrap items-center justify-between gap-3 border-b border-gray-700 bg-gray-800 px-6 py-3'>
       <nav className='flex gap-1'>
+        <Link className='px-3 py-1.5 rounded-md text-sm text-gray-400 hover:text-white transition-colors' href='/trade-info'>
+          ← Trade Info
+        </Link>
         {PRIVATE_NAV.map((item) => (
           <Link
             key={item.href}
