@@ -37,6 +37,12 @@ const Header = ({
       <div className='flex justify-between items-center mb-4'>
         <h1 className='text-lg font-semibold text-white'>Trade History</h1>
         <div className='flex flex-wrap gap-3'>
+          <Link
+            className='px-4 py-2 bg-gray-700 hover:bg-gray-600 border border-gray-600 text-white rounded-lg transition-colors shadow-lg flex items-center'
+            href='/market'
+          >
+            Thị trường
+          </Link>
           {PRIVATE_NAV.map((item) => (
             <Link
               key={item.href}
