@@ -133,8 +133,8 @@ const MarketFearGreed = () => {
             </div>
           </div>
 
-          <div className='flex-[2] min-w-[300px] bg-gray-700/40 rounded-lg border border-gray-600 p-4'>
-            <div className='flex items-center justify-between text-xs text-gray-400 mb-2'>
+          <div className='flex-[2] min-w-full md:min-w-[300px] bg-gray-700/40 rounded-lg border border-gray-600 p-4'>
+            <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-gray-400 mb-2'>
               <span>Lịch sử {data.points.length} ngày</span>
               <span>Dải màu: xanh = sợ hãi, đỏ = tham lam</span>
             </div>

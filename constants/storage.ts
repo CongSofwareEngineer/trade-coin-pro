@@ -8,4 +8,6 @@ export enum LOCAL_STORE_KEY {
   ConnectMethod = 'ConnectMethod',
   ENABLE_DCA_V3 = 'ENABLE_DCA_V3',
   MvrvData = 'MvrvData',
+  MacroData = 'MacroData',
+  ClassicData = 'ClassicData',
 }

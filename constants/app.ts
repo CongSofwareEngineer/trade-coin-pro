@@ -80,3 +80,25 @@ export const NEW_WALLET_CACHE_TIME = 30 * 60 * 1000
 
 //mốc đổi bảng sang list trên mobile
 export const BREAKPOINT_MOBILE = 1024
+
+// Dữ liệu vĩ mô theo tháng, chỉ cập nhật 1 lần / tháng nên cache 1 ngày
+export const MACRO_CACHE_TIME = 24 * 60 * 60 * 1000
+
+// PCE bắt đầu từ 1959 → YoY có từ 1960
+export const MACRO_START_DATE = '1959-01-01'
+
+// Mã series trên FRED: FEDFUNDS = lãi suất Fed hiệu dụng (TB tháng), CPIAUCSL / PCEPI = chỉ số giá
+export const MACRO_SERIES = {
+  FedRate: 'FEDFUNDS',
+  Cpi: 'CPIAUCSL',
+  Pce: 'PCEPI',
+}
+
+// Nến tháng S&P500 / vàng, cache 1 ngày
+export const CLASSIC_CACHE_TIME = 24 * 60 * 60 * 1000
+
+// ^GSPC có nến tháng từ 1985, GC=F (vàng futures COMEX, USD/oz) từ 08/2000
+export const CLASSIC_ASSETS = [
+  { key: 'sp500', symbol: '^GSPC', label: 'S&P 500', color: '#60a5fa' },
+  { key: 'gold', symbol: 'GC=F', label: 'Vàng (USD/oz)', color: '#facc15' },
+]

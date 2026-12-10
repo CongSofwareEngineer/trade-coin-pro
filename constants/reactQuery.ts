@@ -12,4 +12,6 @@ export const QUERY_KEY = {
   EconomyDiscussion: 'EconomyDiscussion',
   EconomyKnowledge: 'EconomyKnowledge',
   UserDca: 'UserDca',
+  Macro: 'Macro',
+  Classic: 'Classic',
 }

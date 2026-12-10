@@ -1,4 +1,4 @@
-import { MouseEvent, useId, useMemo, useState } from 'react'
+import { PointerEvent, useId, useMemo, useState } from 'react'
 import { BigNumber } from 'bignumber.js'
 
 export type ChartBand = {
@@ -63,7 +63,7 @@ const LineChart = ({
 
   if (!chart) return <div className='text-xs text-gray-400'>No chart data</div>
 
-  const handleMove = (event: MouseEvent<HTMLDivElement>) => {
+  const handleMove = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
     const ratio = (event.clientX - rect.left) / (rect.width || 1)
     const index = Math.round(ratio * (data.length - 1))
@@ -73,9 +73,24 @@ const LineChart = ({
 
   const percentOf = (index: number) => (data.length === 1 ? 0 : (index / (data.length - 1)) * 100)
 
+  // Tooltip sát mép thì neo vào mép để không tràn khỏi màn hình (mobile)
+  const tooltipShift = (index: number) => {
+    const percent = percentOf(index)
+
+    if (percent < 15) return 'translate-x-0'
+    if (percent > 85) return '-translate-x-full'
+
+    return '-translate-x-1/2'
+  }
+
   return (
     <div className='w-full'>
-      <div className='relative w-full' onMouseLeave={() => setIndexHover(null)} onMouseMove={handleMove}>
+      <div
+        className='relative w-full touch-pan-y'
+        onPointerDown={handleMove}
+        onPointerLeave={(event) => event.pointerType === 'mouse' && setIndexHover(null)}
+        onPointerMove={handleMove}
+      >
         <svg className='w-full block' height={height} preserveAspectRatio='none' viewBox={`0 0 ${VIEW_WIDTH} ${height}`} width='100%'>
           <defs>
             <linearGradient id={gradientId} x1='0' x2='0' y1='0' y2='1'>
@@ -148,7 +163,7 @@ const LineChart = ({
 
         {indexHover !== null && (
           <div
-            className='absolute bottom-full mb-1 text-[11px] text-white bg-gray-900 border border-gray-600 rounded px-2 py-1 whitespace-nowrap -translate-x-1/2 pointer-events-none'
+            className={`absolute bottom-full mb-1 text-[11px] text-white bg-gray-900 border border-gray-600 rounded px-2 py-1 whitespace-nowrap pointer-events-none ${tooltipShift(indexHover)}`}
             style={{ left: `${percentOf(indexHover)}%` }}
           >
             <div className='font-bold'>{formatValue(data[indexHover])}</div>

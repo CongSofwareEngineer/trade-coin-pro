@@ -193,3 +193,13 @@ When you find another mismatch, fix this table in the same change.
 - Commit messages are short English phrases (`fix bug`, `update UI`, `add Top page`). Be a bit more specific: `add lending page`, `fix supply amount validation`.
 - Before handing off, all three must succeed: `npm run lint`, `npx tsc --noEmit`, `npm run build`.
 - **Feature handoff log** (team convention): create or update `docs/logs/log<Feature>.md` in the same change. Follow the sections of `logDistribute.md`: Route And Entry Points → File Map → State And Flow → APIs → Create/Update Flow → Use Cases (`UC-X1…`) → Validation Rules (ordered table) → Constants → Locale Keys. Add the log to the list in `CLAUDE.md` and §1 of this file.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

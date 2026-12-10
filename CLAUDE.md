@@ -70,6 +70,7 @@ Path alias: `@/*` → repo root (`tsconfig.json`). There is no `src/`.
 | `/login` | `app/login/page.tsx` + `client.tsx` | Đăng nhập DCA bot (phone + password), token → cookie httpOnly |
 | `/test-pool` | `app/(private)/test-pool/page.tsx` | Gọi `GET /dca/test-pool` (swap thử V3 / V4), cần đăng nhập |
 | `/user-dca` | `app/(private)/user-dca/page.tsx` | CRUD config `UserDCA` của bot (pause, vốn, xoá), cần đăng nhập |
+| `/market` | `app/market/page.tsx` | Thị trường: tab Vĩ mô (Fed / CPI / PCE), Classic (S&P 500, vàng), Crypto (MVRV, chu kỳ 4 năm, F&G); Vĩ mô + Classic có toggle Theo tháng (12 tháng gần nhất, mặc định) / Theo năm |
 
 ### Reference Implementations (copy these shapes)
 
@@ -252,6 +253,7 @@ Path alias: `@/*` → repo root (`tsconfig.json`). There is no `src/`.
 | Đăng nhập + cổng `(private)` + refresh token | `docs/logs/logAuth.md` |
 | `/test-pool` gọi `GET /dca/test-pool` | `docs/logs/logTestPool.md` |
 | `/user-dca` CRUD config `UserDCA` | `docs/logs/logUserDca.md` |
+| `/market` Thị trường: Fed · CPI · PCE (FRED), Crypto, S&P 500 · vàng (Yahoo) | `docs/logs/logMarket.md` |
 
 ## 10. Logic Changelog (required)
 

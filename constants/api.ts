@@ -86,3 +86,19 @@ export const BYBIT_OI_INTERVAL_MAP: Record<string, string> = {
   '12h': '4h',
   '1d': '1d',
 }
+
+export const FRED_API_URL = 'https://fred.stlouisfed.org'
+
+// FRED CSV public, không cần API key. Browser chỉ gọi proxy (CORS)
+export const MACRO_ENDPOINT = {
+  FredCsv: `${FRED_API_URL}/graph/fredgraph.csv`,
+  Proxy: '/api/macro',
+}
+
+export const YAHOO_FINANCE_API_URL = 'https://query1.finance.yahoo.com'
+
+// Nến tháng S&P500 / vàng. Yahoo chặn CORS → browser chỉ gọi proxy
+export const CLASSIC_ENDPOINT = {
+  Chart: `${YAHOO_FINANCE_API_URL}/v8/finance/chart`,
+  Proxy: '/api/classic',
+}

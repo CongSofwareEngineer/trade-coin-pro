@@ -119,8 +119,8 @@ const MarketCycleHigh = ({ tokenInput }: Props) => {
             )}
           </div>
 
-          <div className='flex-[2] min-w-[300px] bg-gray-700/40 rounded-lg border border-gray-600 p-4'>
-            <div className='flex items-center justify-between text-xs text-gray-400 mb-2'>
+          <div className='flex-[2] min-w-full md:min-w-[300px] bg-gray-700/40 rounded-lg border border-gray-600 p-4'>
+            <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-gray-400 mb-2'>
               <span>Giá đóng tuần ({data.totalCandles} tuần)</span>
               <span className='text-yellow-400'>Vạch vàng = đỉnh chu kỳ</span>
             </div>
