@@ -23,7 +23,7 @@
 | `app/market/components/ClassicAsset` | Giá hiện tại, ATH, % so ATH, chart close; chế độ tháng = bảng 12 nến tháng gần nhất, chế độ năm = bảng đỉnh / đáy theo năm |
 | `hooks/tank-query/useMacro.ts` | Query + cache localStorage 1 ngày + `buildMacro()` (YoY, đỉnh năm) |
 | `hooks/tank-query/useClassic.ts` | Query + cache localStorage 1 ngày + `buildAsset()` (đỉnh / đáy năm, ATH) |
-| `app/api/macro/route.ts` | Proxy FRED CSV, gộp 3 series theo tháng |
+| `app/api/macro/route.ts` | Proxy FRED API (`FRED_API_KEY`, timeout 15s), gộp 3 series theo tháng |
 | `app/api/classic/route.ts` | Proxy Yahoo Finance nến tháng, gộp theo tháng |
 
 ## State And Flow
@@ -38,14 +38,14 @@
 | API | Mục đích |
 |---|---|
 | `GET /api/macro` | Trả `{ data: { source: 'FRED', rows: { month, fedRate, cpi, pce }[] } }` từ 1959-01 |
-| `GET https://fred.stlouisfed.org/graph/fredgraph.csv?id=<SERIES>&cosd=1959-01-01` | CSV public, không cần key. `FEDFUNDS`, `CPIAUCSL`, `PCEPI` |
+| `GET https://api.stlouisfed.org/fred/series/observations?series_id=<SERIES>&api_key=<FRED_API_KEY>&file_type=json&observation_start=1959-01-01` | JSON `{ observations: { date, value }[] }`, key server-only, timeout `MACRO_TIMEOUT_MS`. `FEDFUNDS`, `CPIAUCSL`, `PCEPI`. Không dùng `fredgraph.csv` (treo với IP Vercel) |
 | `GET /api/classic` | Trả `{ data: { source: 'Yahoo Finance', assets: { sp500, gold: { month, open, high, low, close }[] } } }` |
 | `GET https://query1.finance.yahoo.com/v8/finance/chart/<SYMBOL>?interval=1mo&period1=0&period2=<now>` | Nến tháng `^GSPC` (từ 1985), `GC=F` (từ 08/2000) |
 
 ## Flow
 1. Mở `/market` → tab Vĩ mô mount → `useMacro()`.
 2. Cache còn hạn (`Date.now() - updatedAt <= 1 ngày`) → trả cache, không gọi API.
-3. Hết hạn → `/api/macro` → route gọi song song 3 CSV FRED (`Promise.allSettled`), series lỗi thì để trống.
+3. Hết hạn → `/api/macro` → route gọi song song 3 series FRED (`Promise.allSettled`), series lỗi / quá timeout thì để trống.
 4. Hook `buildMacro(rows)`: YoY = `(chỉ số tháng / cùng tháng năm trước - 1) * 100`, nhóm theo năm, lấy max mỗi field + tháng đạt max.
 5. Lưu cache → render card, chart + bảng.
    - Theo tháng: `months.slice(-12)`, đỉnh tính lại trong 12 tháng đó (`findPeak`), chart cũng 12 tháng.
@@ -84,6 +84,7 @@
 |---|---|---|
 | `MACRO_CACHE_TIME` | `24 * 60 * 60 * 1000` | `constants/app.ts` |
 | `MACRO_START_DATE` | `'1959-01-01'` | `constants/app.ts` |
+| `MACRO_TIMEOUT_MS` | `15000` | `constants/app.ts` |
 | `MACRO_SERIES` | `FEDFUNDS`, `CPIAUCSL`, `PCEPI` | `constants/app.ts` |
 | `CLASSIC_CACHE_TIME` | `24 * 60 * 60 * 1000` | `constants/app.ts` |
 | `CLASSIC_ASSETS` | `sp500` = `^GSPC`, `gold` = `GC=F` | `constants/app.ts` |

@@ -87,11 +87,12 @@ export const BYBIT_OI_INTERVAL_MAP: Record<string, string> = {
   '1d': '1d',
 }
 
-export const FRED_API_URL = 'https://fred.stlouisfed.org'
+export const FRED_API_URL = 'https://api.stlouisfed.org'
 
-// FRED CSV public, không cần API key. Browser chỉ gọi proxy (CORS)
+// API chính thức của FRED, cần FRED_API_KEY (server only). fredgraph.csv treo với IP cloud (Vercel) nên bỏ.
+// Browser chỉ gọi proxy (CORS)
 export const MACRO_ENDPOINT = {
-  FredCsv: `${FRED_API_URL}/graph/fredgraph.csv`,
+  FredObservations: `${FRED_API_URL}/fred/series/observations`,
   Proxy: '/api/macro',
 }
 

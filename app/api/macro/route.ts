@@ -1,33 +1,51 @@
-import { MACRO_CACHE_TIME, MACRO_SERIES, MACRO_START_DATE } from '@/constants/app'
+import { MACRO_CACHE_TIME, MACRO_SERIES, MACRO_START_DATE, MACRO_TIMEOUT_MS } from '@/constants/app'
 import { MACRO_ENDPOINT } from '@/constants/api'
 
-// FRED trả CSV "observation_date,SERIES" nên không dùng fetcher (fetcher luôn .json())
+// Dùng fetch trực tiếp để có `next.revalidate` + `signal` timeout; không log URL vì chứa api_key
 const getSeries = async (seriesId: string): Promise<Record<string, number>> => {
-  const res = await fetch(`${MACRO_ENDPOINT.FredCsv}?id=${seriesId}&cosd=${MACRO_START_DATE}`, {
+  const query = new URLSearchParams({
+    series_id: seriesId,
+    api_key: process.env.FRED_API_KEY,
+    file_type: 'json',
+    observation_start: MACRO_START_DATE,
+  })
+
+  const res = await fetch(`${MACRO_ENDPOINT.FredObservations}?${query.toString()}`, {
     next: { revalidate: MACRO_CACHE_TIME / 1000 },
+    signal: AbortSignal.timeout(MACRO_TIMEOUT_MS),
   })
 
   if (!res.ok) throw new Error(`FRED ${seriesId} ${res.status}`)
 
-  const text = await res.text()
+  const json = await res.json()
   const result: Record<string, number> = {}
 
-  text
-    .split('\n')
-    .slice(1)
-    .forEach((line) => {
-      const [date, value] = line.trim().split(',')
+  ;(json?.observations || []).forEach((item: { date?: string; value?: string }) => {
+    const { date, value } = item
 
-      // FRED dùng "." cho tháng chưa có số liệu
-      if (!date || !value || value === '.' || isNaN(Number(value))) return
+    // FRED dùng "." cho tháng chưa có số liệu
+    if (!date || !value || value === '.' || isNaN(Number(value))) return
 
-      result[date.slice(0, 7)] = Number(value)
-    })
+    result[date.slice(0, 7)] = Number(value)
+  })
 
   return result
 }
 
 export async function GET() {
+  if (!process.env.FRED_API_KEY) {
+    console.error('FRED error', 'missing FRED_API_KEY')
+
+    return new Response(
+      JSON.stringify({
+        error: 'Can not get macro data',
+      }),
+      {
+        status: 500,
+      }
+    )
+  }
+
   try {
     const [fedRate, cpi, pce] = await Promise.allSettled([getSeries(MACRO_SERIES.FedRate), getSeries(MACRO_SERIES.Cpi), getSeries(MACRO_SERIES.Pce)])
 

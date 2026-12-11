@@ -84,6 +84,9 @@ export const BREAKPOINT_MOBILE = 1024
 // Dữ liệu vĩ mô theo tháng, chỉ cập nhật 1 lần / tháng nên cache 1 ngày
 export const MACRO_CACHE_TIME = 24 * 60 * 60 * 1000
 
+// Timeout mỗi request FRED, FRED chậm / quá tải thì trả series rỗng thay vì treo route
+export const MACRO_TIMEOUT_MS = 15000
+
 // PCE bắt đầu từ 1959 → YoY có từ 1960
 export const MACRO_START_DATE = '1959-01-01'
 
