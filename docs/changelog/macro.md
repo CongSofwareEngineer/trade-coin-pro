@@ -1,9 +1,9 @@
 # Changelog — Macro (Fed · CPI · PCE)
 
 ## 2026-12-11
-+ Fix: Vercel `/api/macro` pending mãi (FRED `fredgraph.csv` treo với IP cloud) → chuyển sang API chính thức `api.stlouisfed.org/fred/series/observations` (JSON, cần `FRED_API_KEY`) (route.ts)
-+ Mỗi series FRED timeout 15s (`MACRO_TIMEOUT_MS`), quá hạn → series rỗng, route vẫn trả phần còn lại thay vì treo (route.ts)
-+ Thiếu `FRED_API_KEY` → route `500` ngay (route.ts)
++ Fix: Vercel `/api/macro` pending mãi — FRED (`fredgraph.csv` lẫn `api.stlouisfed.org`) treo request từ IP Vercel → route gọi backend Koyeb `GET /macro` thay vì gọi FRED (route.ts)
++ Gọi Koyeb timeout 25s (`MACRO_TIMEOUT_MS`), quá hạn / rỗng → `500` ngay thay vì treo (route.ts)
++ `MACRO_ENDPOINT.FredCsv` → `MACRO_ENDPOINT.DcaBot`; key FRED (`FRED_API_KEY`) chỉ nằm ở env Koyeb, Vercel không cần (api.ts)
 
 ## 2026-12-10
 + Thêm đáy theo năm `fedRateLow` / `cpiYoYLow` / `pceYoYLow` (`findLow`), bảng năm hiện "đỉnh - đáy" (useMacro.ts)

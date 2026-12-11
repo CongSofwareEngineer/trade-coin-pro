@@ -9,9 +9,6 @@ interface EnvironmentVariables {
   readonly GOOGLE_PRIVATE_KEY: string
   readonly GOOGLE_ECONOMY_SHEET_ID: string
   readonly GOOGLE_ECONOMY_DOC_ID: string
-
-  //API key FRED cho /api/macro (server only)
-  readonly FRED_API_KEY: string
 }
 
 declare namespace NodeJS {

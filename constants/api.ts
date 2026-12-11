@@ -1,3 +1,5 @@
+import { DCA_BOT_API_URL } from './dcaBot'
+
 export const BINANCE_API_URL = 'https://api.binance.com'
 
 export const BINANCE_ENDPOINT = {
@@ -87,12 +89,10 @@ export const BYBIT_OI_INTERVAL_MAP: Record<string, string> = {
   '1d': '1d',
 }
 
-export const FRED_API_URL = 'https://api.stlouisfed.org'
-
-// API chính thức của FRED, cần FRED_API_KEY (server only). fredgraph.csv treo với IP cloud (Vercel) nên bỏ.
-// Browser chỉ gọi proxy (CORS)
+// FRED treo request từ IP Vercel → lấy qua backend DCA bot (Koyeb), key FRED nằm bên đó.
+// Browser chỉ gọi proxy
 export const MACRO_ENDPOINT = {
-  FredObservations: `${FRED_API_URL}/fred/series/observations`,
+  DcaBot: `${DCA_BOT_API_URL}/macro`,
   Proxy: '/api/macro',
 }
 
