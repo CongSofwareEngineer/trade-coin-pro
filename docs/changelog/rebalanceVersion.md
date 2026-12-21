@@ -1,5 +1,12 @@
 # Changelog — Rebalance Version (Home)
 
+## 2026-12-21
++ v4/v5 quy giá theo token gốc = `inputStart`, không cố định ETH → data không có ETH/BTC vẫn chạy, khớp `checkToSwap` của bot `trading-v5` (helpersV4.ts)
++ Vốn gốc `ETHOriginalAmount` = `amountStart`; `amountOutCheck` chia giá token gốc thay vì giá ETH (helpersV4.ts)
++ Bỏ nhánh riêng ETH/BTC khi check swap → 1 luồng, 3 điều kiện `>=` trên chính token ứng viên; ứng viên là token gốc thì chỉ còn check vốn (helpersV4.ts)
++ Reset `perETHOriginal`: bỏ ghép cặp ETH/BTC → reset mọi token trừ token đang giữ (helpersV4.ts)
++ v1 không đổi; `indexV4.ts` đã đồng bộ cùng logic
+
 ## 2026-11-10
 + Tách logic rebalance khỏi page.tsx → class: `RebalanceHelper` (base) + `RebalanceV1` / `RebalanceV4` / `RebalanceV5 extends RebalanceV4` (helpersBase.ts, helpersV1.ts, helpersV4.ts, helpersV5.ts)
 + `getRebalanceHelper(version, config)` thay toàn bộ `if (isV4)` trong page; page chỉ còn `helper.run(arr)` + `helper.formatPrice(price)` (helpers.ts, page.tsx)

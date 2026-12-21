@@ -37,6 +37,7 @@ interface UserConfig {
   affiliate: string
 }
 
+//khớp app/helpersV4.ts: perETH / ETHLastSwap / perETHOriginal / ETHOriginalAmount giữ tên cũ nhưng quy theo token gốc = inputStart
 interface State {
   amountInput: string
   outputSwap: TokenSymbol
@@ -80,16 +81,25 @@ export const isSymbolETHOrBTC = (symbol?: string, type: 'eth' | 'btc' = 'eth') =
   return SYMBOL_BTC.includes(uppercase(symbol))
 }
 
-const getTokenETH = (arrToken: Token[] = []) => {
-  return arrToken.find((token) => isSymbolETHOrBTC(token.symbol!, 'eth'))
+//cùng họ ETH hoặc cùng họ BTC tính là một
+const isSameSymbol = (symbolA?: string, symbolB?: string) => {
+  if (isSymbolETHOrBTC(symbolA, 'eth') && isSymbolETHOrBTC(symbolB, 'eth')) return true
+
+  return isSymbolETHOrBTC(symbolA, 'btc') && isSymbolETHOrBTC(symbolB, 'btc')
 }
 
-const getTokenBTC = (arrToken: Token[] = []) => {
-  return arrToken.find((token) => isSymbolETHOrBTC(token.symbol!, 'btc'))
-}
-
+//ưu tiên đúng symbol, không có mới lấy token cùng họ (ETH/WETH, BTC/WBTC...)
 const getTokenBySymbol = (arrToken: Token[] = [], symbol: TokenSymbol) => {
-  return arrToken.find((token) => uppercase(token.symbol) === uppercase(symbol))
+  return arrToken.find((token) => uppercase(token.symbol) === uppercase(symbol)) || arrToken.find((token) => isSameSymbol(token.symbol, symbol))
+}
+
+//token gốc = inputStart, mọi perETH quy theo token này
+const getTokenBase = (arrToken: Token[] = [], userConfig: UserConfig): Token => {
+  const tokenBase = getTokenBySymbol(arrToken, userConfig.inputStart)
+
+  if (!tokenBase) throw new Error(`Token gốc (inputStart) "${userConfig.inputStart}" không có trong data`)
+
+  return tokenBase
 }
 
 //token có perETHChangePercentage nhỏ nhất => token sẽ swap ra
@@ -162,7 +172,6 @@ const updatePerETHOriginal = (
 
   let currentAmountMoreThanRest = 0
   let preAmountMoreThanRest = 0
-  let isChangeETHAndBTC = false
 
   arrTokenPre.forEach((token) => {
     if (BigNumber(token.pointAfterCheck!).isGreaterThan(resetPoint)) {
@@ -176,27 +185,12 @@ const updatePerETHOriginal = (
     }
   })
 
+  //reset mốc cho mọi token, trừ token đang nắm giữ (trước khi swap)
   if (currentAmountMoreThanRest >= 2 && preAmountMoreThanRest <= 1) {
     arrToken.forEach((token) => {
       const symbol = uppercase(token.symbol)
 
-      if (isSymbolETHOrBTC(symbol, 'eth') || isSymbolETHOrBTC(symbol, 'btc')) {
-        if (symbolInput !== symbol) {
-          isChangeETHAndBTC = true
-        }
-      } else {
-        if (symbolInput !== symbol) {
-          perETHOriginal[symbol] = token.perETH!
-        }
-      }
-    })
-  }
-
-  if (isChangeETHAndBTC) {
-    arrToken.forEach((token) => {
-      const symbol = uppercase(token.symbol)
-
-      if (isSymbolETHOrBTC(symbol, 'eth') || isSymbolETHOrBTC(symbol, 'btc')) {
+      if (symbolInput !== symbol) {
         perETHOriginal[symbol] = token.perETH!
       }
     })
@@ -208,25 +202,24 @@ const updatePerETHOriginal = (
 // ================== Init data ==================
 
 const initFirstItem = (item: Item, userConfig: UserConfig, state: State) => {
-  const tokenETH = getTokenETH(item.arrToken)!
-  const inputStart = uppercase(userConfig.inputStart)
-  const isETH = isSymbolETHOrBTC(inputStart, 'eth')
+  const tokenBase = getTokenBase(item.arrToken, userConfig)
+  const symbolBase = uppercase(tokenBase.symbol)
+
+  //lấy symbol thật trong data (inputStart có thể là ETH còn data là WETH)
+  state.outputSwap = symbolBase
+  state.outputSwapTemp = symbolBase
+  //vốn ban đầu đã tính bằng token gốc => không cần quy đổi
+  state.ETHOriginalAmount = userConfig.amountStart
 
   item.arrToken.forEach((token, index) => {
     const symbol = uppercase(token.symbol)
 
-    token.perETH = isSymbolETHOrBTC(symbol, 'eth') ? '1' : BigNumber(token!.price!).dividedBy(tokenETH!.price!).toFixed()
+    token.perETH = symbol === symbolBase ? '1' : BigNumber(token!.price!).dividedBy(tokenBase.price!).toFixed()
     token.perETHChangePercentage = '0'
 
     state.ETHLastSwap[symbol] = token.perETH!
     state.ETHLastSwapTemp[symbol] = token.perETH!
     state.perETHOriginal[symbol] = token.perETH!
-
-    if (symbol === inputStart) {
-      state.ETHOriginalAmount = isETH
-        ? userConfig.amountStart
-        : BigNumber(userConfig.amountStart).multipliedBy(token!.price!).dividedBy(tokenETH!.price!).toFixed()
-    }
 
     //v4: point đầu kỳ = 1000, price1Point = giá đầu kỳ / 1000
     token.changeByPoint = '0'
@@ -240,19 +233,21 @@ const initFirstItem = (item: Item, userConfig: UserConfig, state: State) => {
   return { item, state }
 }
 
-const initItem = (item: Item, itemPre: Item, state: State) => {
-  const tokenETH = getTokenETH(item.arrToken)!
+const initItem = (item: Item, itemPre: Item, userConfig: UserConfig, state: State) => {
+  const tokenBase = getTokenBase(item.arrToken, userConfig)
+  const symbolBase = uppercase(tokenBase.symbol)
 
   item.arrToken.forEach((token, index) => {
     const tokenPre = itemPre.arrToken[index]
     const symbol = uppercase(token.symbol)
     const price1Point = state.price1Point[symbol]
 
-    if (isSymbolETHOrBTC(symbol, 'eth')) {
+    if (symbol === symbolBase) {
+      //token gốc: perETH luôn = 1 => % thay đổi lấy theo giá USD của chính nó
       token.perETH = '1'
       token.perETHChangePercentage = BigNumber(BigNumber(token!.price!).minus(tokenPre?.price!)).dividedBy(tokenPre!.price!).toFixed()
     } else {
-      token.perETH = BigNumber(token!.price!).dividedBy(tokenETH!.price!).toFixed()
+      token.perETH = BigNumber(token!.price!).dividedBy(tokenBase.price!).toFixed()
       token.perETHChangePercentage = BigNumber(BigNumber(token.perETH!).minus(tokenPre.perETH!)).dividedBy(tokenPre.perETH!).toFixed()
     }
 
@@ -276,7 +271,7 @@ const initData = (listData: Item[], userConfig: UserConfig, state: State) => {
         listData[index] = res.item
         state = res.state
       } else {
-        listData[index] = initItem(listData[index], listData[index - 1], state)
+        listData[index] = initItem(listData[index], listData[index - 1], userConfig, state)
       }
     } catch (error) {
       console.log({ errorIndexInitData: index, error })
@@ -310,13 +305,10 @@ const onSwap = (item: Item, tokenOutput: Token, amountAfterSwap: string, state: 
 
 const checkToSwap = (item: Item, itemPre: Item, userConfig: UserConfig, state: State) => {
   const tokenOutput = getTokenMinChangePercentage(item.arrToken)
-  const tokenETH = getTokenETH(item.arrToken)
-  const tokenBTC = getTokenBTC(item.arrToken)
+  const tokenBase = getTokenBase(item.arrToken, userConfig)
   const tokenInput = getTokenBySymbol(item.arrToken, state.outputSwap)!
 
   const symbolOutput = uppercase(tokenOutput.symbol)
-  const symbolInput = uppercase(tokenInput?.symbol)
-  const symbolBTC = uppercase(tokenBTC?.symbol)
 
   const limitChangePercentage = BigNumber(BigNumber(userConfig.volatilityPercentage).dividedBy(100)).multipliedBy(-1).toNumber()
 
@@ -325,54 +317,33 @@ const checkToSwap = (item: Item, itemPre: Item, userConfig: UserConfig, state: S
   item.arrToken = updatePointAfterCheckBeforeSwap(item.arrToken, itemPre.arrToken)
 
   if (state.outputSwapTemp !== symbolOutput && Number(tokenOutput.perETHChangePercentage!) < limitChangePercentage) {
-    if (isSymbolETHOrBTC(symbolOutput, 'eth')) {
-      state.ETHLastSwapTemp[symbolBTC] = tokenBTC!.perETH!
-    } else {
-      state.ETHLastSwapTemp[symbolOutput] = tokenOutput.perETH!
-    }
-
+    state.ETHLastSwapTemp[symbolOutput] = tokenOutput.perETH!
     state.outputSwapTemp = symbolOutput
 
-    if (state.outputSwap !== symbolOutput && symbolInput !== symbolOutput) {
-      //(SwapInputTokenAmount * SwapInputTokenPrice) / ETHPrice
-      const amountOutCheck = BigNumber(state.amountInput!).multipliedBy(tokenInput?.price!).dividedBy(tokenETH?.price!).toFixed()
+    if (state.outputSwap !== symbolOutput) {
+      //(SwapInputTokenAmount * SwapInputTokenPrice) / BasePrice
+      const amountOutCheck = BigNumber(state.amountInput!).multipliedBy(tokenInput?.price!).dividedBy(tokenBase.price!).toFixed()
 
-      //(SwapInputTokenAmount * (1 - AFFILIATE_FEE_PERENT))* SwapInputTokenPrice) / ETHPrice của giờ đó
+      //(SwapInputTokenAmount * (1 - AFFILIATE_FEE_PERENT) * SwapInputTokenPrice) / SwapOutputTokenPrice
       const amountAfterSwap = BigNumber(state.amountInput!)
         .multipliedBy(BigNumber(1).minus(BigNumber(userConfig.affiliate).dividedBy(100)))
         .multipliedBy(tokenInput?.price!)
         .dividedBy(tokenOutput!.price!)
         .toFixed()
 
-      if (isSymbolETHOrBTC(symbolOutput, 'eth') || isSymbolETHOrBTC(symbolOutput, 'btc')) {
-        if (BigNumber(tokenBTC?.perETH!).gt(state.ETHLastSwap[symbolBTC])) {
-          //(SwapInputTokenAmount * SwapInputTokenPrice)/ ETHPrice của giờ đó => đem so sánh với ETHOriginalAmount
-          if (BigNumber(amountOutCheck).gte(state.ETHOriginalAmount)) {
-            if (BigNumber(tokenBTC?.perETH!).gte(state.perETHOriginal[symbolBTC])) {
-              const res = onSwap(item, tokenOutput, amountAfterSwap, state)
+      //output là token gốc thì perETH = 1 => điều kiện 1 và 3 luôn đúng, chỉ còn điều kiện 2 quyết định
+      const isGteLastSwap = BigNumber(tokenOutput.perETH!).gte(state.ETHLastSwap[symbolOutput])
+      const isGteOriginalAmount = BigNumber(amountOutCheck).gte(state.ETHOriginalAmount)
+      const isGtePerOriginal = BigNumber(tokenOutput.perETH!).gte(state.perETHOriginal[symbolOutput])
 
-              item = res.item
-              state = res.state
-            }
-          }
-        }
+      if (isGteLastSwap && isGteOriginalAmount && isGtePerOriginal) {
+        const res = onSwap(item, tokenOutput, amountAfterSwap, state)
 
-        state.ETHLastSwap[symbolBTC] = state.ETHLastSwapTemp[symbolBTC]
-      } else {
-        if (BigNumber(tokenOutput?.perETH!).gte(state.ETHLastSwap[symbolOutput]!)) {
-          //(SwapInputTokenAmount * SwapInputTokenPrice)/ ETHPrice của giờ đó => đem so sánh với ETHOriginalAmount
-          if (BigNumber(amountOutCheck).gte(state.ETHOriginalAmount)) {
-            if (BigNumber(tokenOutput!.perETH!).gte(state.perETHOriginal[symbolOutput])) {
-              const res = onSwap(item, tokenOutput, amountAfterSwap, state)
-
-              item = res.item
-              state = res.state
-            }
-          }
-        }
-
-        state.ETHLastSwap[symbolOutput] = state.ETHLastSwapTemp[symbolOutput]
+        item = res.item
+        state = res.state
       }
+
+      state.ETHLastSwap[symbolOutput] = state.ETHLastSwapTemp[symbolOutput]
     }
   }
 
