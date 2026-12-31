@@ -1,6 +1,6 @@
 import { BigNumber } from 'bignumber.js'
 
-import { USER_DCA_DEFAULT_VALUES, USER_DCA_NUMBER_FIELDS } from '@/constants/dcaBot'
+import { USER_DCA_CLEARABLE_KEYS, USER_DCA_DEFAULT_VALUES, USER_DCA_NUMBER_FIELDS } from '@/constants/dcaBot'
 import { UserDca, UserDcaPayload } from '@/types/dcaBot'
 
 export type UserDcaFormValues = Record<string, string>
@@ -42,7 +42,7 @@ export const validateValues = (values: UserDcaFormValues, item?: UserDca) => {
     if (!value) {
       if (!item && field.required) return `Vui lòng nhập ${field.label}`
       // Không cho xoá trắng field đang có giá trị: bot sẽ đọc chuỗi rỗng
-      if (item && item[field.key]) return `${field.label} không được để trống`
+      if (item && item[field.key] && !USER_DCA_CLEARABLE_KEYS.includes(field.key)) return `${field.label} không được để trống`
 
       continue
     }
@@ -67,7 +67,11 @@ export const buildPayload = (values: UserDcaFormValues, item?: UserDca): UserDca
   keys.forEach((key) => {
     const value = values[key]?.trim() || ''
 
-    if (!value) return
+    if (!value) {
+      if (item?.[key as keyof UserDca] && USER_DCA_CLEARABLE_KEYS.includes(key)) payload[key] = ''
+
+      return
+    }
     if (item && value === String(item[key as keyof UserDca] ?? '')) return
 
     payload[key] = value

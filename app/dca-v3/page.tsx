@@ -15,6 +15,7 @@ const DCA = () => {
     slippageTolerance: '0.5',
     maxPrice: '3500',
     minPrice: '2000',
+    takeProfitPrice: '',
     amountStable: '0',
     amountToken: '0',
     lastHistoryPrice: '0',
@@ -85,6 +86,10 @@ const DCA = () => {
               totalFee += 0.15
             }
           }
+        } else if (res?.config?.isPause) {
+          // Chạm takeProfitPrice nhưng không còn token để bán → chỉ dừng
+          isStop = true
+          indexStop = index
         }
       }
     })
@@ -95,7 +100,8 @@ const DCA = () => {
       const arrBuy = arrClone.filter((i) => i.isBuy)
       const priceAverage = BigNumber(configClone.amountStable || '1').dividedBy(Number(configClone.amountToken) || '1')
       const priceLasted = arrClone[arrClone.length - 1]?.arrToken?.[0]?.price || '0'
-      const ratioAprByPrice = BigNumber(priceLasted).dividedBy(priceAverage).minus(1).toFixed(4)
+      // Đã bán hết token (chốt lời) → không còn giá trung bình để so
+      const ratioAprByPrice = priceAverage.gt(0) ? BigNumber(priceLasted).dividedBy(priceAverage).minus(1).toFixed(4) : '0'
       const usdByPriceAverage = BigNumber(BigNumber(priceAverage).multipliedBy(configClone.amountToken)).toFixed()
       const usdETHToSell = BigNumber(priceLasted).multipliedBy(configClone.amountToken).toFixed()
       const capitalAfterSell = BigNumber(configClone.capital).plus(usdETHToSell)
@@ -118,6 +124,7 @@ const DCA = () => {
         ratioApr: '0',
         ratioAprByPrice,
         aprByPrice,
+        indexStop,
       }
 
       setResult(result as any)
@@ -311,6 +318,18 @@ const DCA = () => {
                 <p className='text-xs text-gray-500 mt-1'>Giá sàn để dừng DCA</p>
               </div>
 
+              <div>
+                <div className='block text-sm font-medium text-gray-300 mb-2'>Giá chốt lời</div>
+                <input
+                  className='w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-200'
+                  placeholder='Để trống = tắt'
+                  type='number'
+                  value={dcaConfig.takeProfitPrice}
+                  onChange={(e) => updateData({ takeProfitPrice: e.target.value })}
+                />
+                <p className='text-xs text-gray-500 mt-1'>Giá ≥ mức này: bán hết token và dừng bot</p>
+              </div>
+
               <div className='grid grid-cols-2 gap-4'>
                 <div>
                   <div className='block text-sm font-medium text-gray-300 mb-2'>% giá thay đổi</div>
@@ -402,6 +421,12 @@ const DCA = () => {
                         <div className='text-xs text-gray-400'>Tổng {dcaConfig.tokenInput} đã mua</div>
                         <div className='text-purple-400 font-mono font-semibold'>{BigNumber(result.totalETHBought).decimalPlaces(6).toFixed()}</div>
                       </div>
+                      {result.indexStop >= 0 && (
+                        <div>
+                          <div className='text-xs text-gray-400'>Chốt lời và dừng bot ở lần lấy giá</div>
+                          <div className='text-green-400 font-mono font-semibold'>{result.indexStop + 1}</div>
+                        </div>
+                      )}
                     </div>
                   </div>
 

@@ -32,6 +32,7 @@ const UserDcaItem = ({ item, isPending, onEdit, onCapital, onTogglePause, onDele
   const detailFields = [
     { label: 'Pool', value: `${item.poolVersion || 'v3'} · ${item.poolVersion === 'v4' ? 'uni' : item.platform || 'uni'}` },
     { label: 'DeFi', value: item.defi || '—' },
+    { label: 'Take profit', value: formatNumber(item.takeProfitPrice) },
     { label: 'Step size', value: formatNumber(item.stepSize) },
     { label: 'Token', value: formatNumber(item.amountToken) },
     { label: 'Stable', value: formatNumber(item.amountStable) },

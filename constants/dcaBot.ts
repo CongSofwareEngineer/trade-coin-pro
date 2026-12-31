@@ -34,6 +34,7 @@ export const USER_DCA_NUMBER_FIELDS = [
   { key: 'slippageTolerance', label: 'Slippage (%)', hint: 'Trượt giá chấp nhận', required: true },
   { key: 'minPrice', label: 'Min price', hint: 'Giá dưới cùng của vùng mua', required: true },
   { key: 'maxPrice', label: 'Max price', hint: 'Giá trên cùng của vùng mua', required: true },
+  { key: 'takeProfitPrice', label: 'Take profit price', hint: 'Giá ≥ mức này: bán hết token và dừng bot. Để trống = tắt', required: false },
   { key: 'initialCapital', label: 'Initial capital', hint: 'Vốn ban đầu (USD)', required: true },
   { key: 'capital', label: 'Capital', hint: 'Vốn hiện tại (USD)', required: true },
   { key: 'amountStable', label: 'Amount stable', hint: 'USD đã chi để mua', required: false },
@@ -44,6 +45,9 @@ export const USER_DCA_NUMBER_FIELDS = [
   { key: 'minSwapLiquidity', label: 'Min swap liquidity', hint: 'Pool phải đủ stepSize × giá trị này, mặc định 500', required: false },
   { key: 'lastHistoryPrice', label: 'Last history price', hint: 'Mốc giá giao dịch gần nhất, bot tự cập nhật', required: false },
 ] as const
+
+// Field được phép xoá trắng khi sửa: gửi '' lên server = tắt tính năng
+export const USER_DCA_CLEARABLE_KEYS: string[] = ['takeProfitPrice']
 
 // Giá trị mặc định khi tạo mới, khớp default của schema UserDCA phía server
 export const USER_DCA_DEFAULT_VALUES = {

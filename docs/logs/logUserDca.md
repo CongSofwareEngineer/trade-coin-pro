@@ -61,6 +61,8 @@ chạy, cộng / rút vốn, xoá. Thay cho việc sửa data trên Swagger. C�
   bot vừa cập nhật không bị ghi đè.
 - **UC-U4** Nạp thêm 100 USD vốn; rút 50 USD bằng `-50`.
 - **UC-U5** Chuyển config sang v4 → platform tự thành `uni`.
+- **UC-U6** Đặt `takeProfitPrice` → giá chạm mức đó bot bán hết token và tự Tạm dừng. Muốn chạy lại khi giá vẫn trên mức này thì
+  nâng hoặc xoá trắng `takeProfitPrice` trước khi bấm Chạy, nếu không tick sau bot lại dừng.
 
 ## Validation Rules
 
@@ -68,7 +70,7 @@ chạy, cộng / rút vốn, xoá. Thay cho việc sửa data trên Swagger. C�
 |---|---|---|
 | 1 | Token bắt buộc | `validateValues` |
 | 2 | Tạo mới: bắt buộc `stepSize`, `slippageTolerance`, `minPrice`, `maxPrice`, `initialCapital`, `capital` | `validateValues` |
-| 3 | Sửa: field đang có giá trị không được xoá trắng | `validateValues` |
+| 3 | Sửa: field đang có giá trị không được xoá trắng, trừ `USER_DCA_CLEARABLE_KEYS` (`takeProfitPrice`): gửi `''` = tắt | `validateValues` |
 | 4 | Field số phải là số hữu hạn, ≥ 0 | `validateValues` |
 | 5 | `minPrice < maxPrice` | `validateValues` |
 | 6 | Sửa: chỉ gửi field khác giá trị đang lưu; không đổi gì → báo "Chưa có thay đổi nào" | `buildPayload` / form |
@@ -77,5 +79,5 @@ chạy, cộng / rút vốn, xoá. Thay cho việc sửa data trên Swagger. C�
 
 ## Constants
 
-`USER_DCA_LIMIT = 10`, `USER_DCA_NUMBER_FIELDS` (13 field số, `required`), `USER_DCA_DEFAULT_VALUES`, `DCA_TOKENS`,
+`USER_DCA_LIMIT = 10`, `USER_DCA_NUMBER_FIELDS` (14 field số, `required`), `USER_DCA_CLEARABLE_KEYS`, `USER_DCA_DEFAULT_VALUES`, `DCA_TOKENS`,
 `DCA_POOL_VERSIONS`, `DCA_PLATFORMS`, `DCA_DEFIS` (`constants/dcaBot.ts`). Số hiển thị: `formatNumber` (6 số lẻ, ROUND_DOWN).

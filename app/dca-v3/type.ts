@@ -14,12 +14,14 @@ export interface Result {
   ratioApr: string
   ratioAprByPrice: string
   aprByPrice: string
+  indexStop: number
 }
 export interface DcaTokenConfig {
   stepSize: string
   slippageTolerance: string
   maxPrice: string
   minPrice: string
+  takeProfitPrice?: string
   initialCapital: string
   capital: string
   tokenInput: string

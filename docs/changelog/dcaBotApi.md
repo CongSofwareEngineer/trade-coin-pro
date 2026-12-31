@@ -1,5 +1,9 @@
 # Changelog — DCA Bot API
 
+## 2026-12-31
++ Thêm field `takeProfitPrice` vào config: giá ≥ mức này bot bán hết và dừng (constants/dcaBot.ts, types/dcaBot.ts)
++ Sửa config: `takeProfitPrice` được xoá trắng, gửi `''` = tắt chốt lời (user-dca/helpers.ts)
+
 ## 2026-12-09
 + Thêm `DcaBotApi`: list / create / update / delete / setPause / updateCapital user-dca + testPool, đều `auth: true` (services/DcaBotApi/index.ts)
 + Response không có `_id` → throw, vì server lỗi vẫn trả 200 + `data: null` (services/DcaBotApi/index.ts)

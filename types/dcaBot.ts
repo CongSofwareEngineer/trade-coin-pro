@@ -21,6 +21,7 @@ export type UserDca = {
   slippageTolerance: string
   maxPrice: string
   minPrice: string
+  takeProfitPrice?: string
   initialCapital: string
   capital: string
   amountStable: string

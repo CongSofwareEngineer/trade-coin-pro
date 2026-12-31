@@ -1,5 +1,10 @@
 # Changelog — DCA v3 Strategy
 
+## 2026-12-31
++ Sync `takeProfitPrice` với server: giá ≥ mức này → bán hết token, `isPause = true`, xét trước TH1–TH6 (hepers.ts)
++ Backtest dừng cả khi chạm `takeProfitPrice` mà không còn token; kết quả có thêm `indexStop` (page.tsx)
++ `ratioAprByPrice` = 0 khi đã bán hết, tránh `Infinity` (page.tsx)
+
 ## 2026-11-20
 + Sync với `DcaUtil` (server-dca-nestjs) ↓ (hepers.ts)
 + Giá ≥ maxPrice → sell-only: chặn TH1–TH5, vẫn qua Gate 1 và được bán TH6 (trước đây skip hết) (hepers.ts)

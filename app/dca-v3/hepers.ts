@@ -9,6 +9,8 @@ const DECIMAL_DEFAULT = 6
 const DECIMAL_RATIO_DEFAULT = 4
 // TH2: giá < avgPrice nhưng > giá mua gần nhất → chỉ mua 50% số tiền tính ra
 const TH2_BUY_RATIO_ABOVE_LAST_PRICE = '0.5'
+// TH của lệnh bán sạch khi giá chạm takeProfitPrice
+const TAKE_PROFIT_TH = 'TP'
 // Decimals on-chain trên Base (ETH 18, cbBTC 8) — giống TOKEN[chainId] bên server
 const TOKEN_DECIMALS: Record<string, number> = {
   ETH: 18,
@@ -20,6 +22,10 @@ class DcaHelper {
     try {
       const configClone = cloneData(config) as DcaTokenConfig
       const DCARecord = { price: priceToken } as History
+
+      // Giá chạm takeProfitPrice → bán sạch token và dừng bot, xét trước mọi TH khác
+      if (this.isTakeProfit(configClone, priceToken)) return this.sellAllAndPause(configClone, priceToken)
+
       const isFirstTrade = BigNumber(configClone?.lastHistoryPrice || '0').eq(0)
       // Giá ≥ maxPrice → chỉ được bán, không mua (bỏ qua TH1–TH5)
       const isSellOnly = this.isAboveMaxPrice(configClone, priceToken)
@@ -90,6 +96,13 @@ class DcaHelper {
 
   private static isAboveMaxPrice(config: DcaTokenConfig, priceToken: string): boolean {
     return BigNumber(priceToken).gte(config.maxPrice)
+  }
+
+  // takeProfitPrice rỗng / 0 / không phải số → không bật chốt lời
+  private static isTakeProfit(config: DcaTokenConfig, priceToken: string): boolean {
+    const takeProfitPrice = BigNumber(config.takeProfitPrice || '0')
+
+    return takeProfitPrice.gt(0) && BigNumber(priceToken).gte(takeProfitPrice)
   }
 
   private static shouldByTokenTH2(priceToken: string, derived: { avgPrice: string; isValidCapital: boolean }) {
@@ -254,6 +267,53 @@ class DcaHelper {
     DCARecord.isSell = true
     DCARecord['TH'] = th
     configClone.lastHistoryPrice = priceToken
+
+    return {
+      item: DCARecord,
+      config: configClone,
+    }
+  }
+
+  // Bán 100% amountToken (không xét avgPrice, ratioPriceChange, inventoryThreshold, minUsdToSwap) rồi set isPause = true
+  private static sellAllAndPause(config: DcaTokenConfig, priceToken: string) {
+    const configClone = cloneData(config) as DcaTokenConfig
+    const amountTokenToSell = BigNumber(config.amountToken || '0').decimalPlaces(this.getTokenDecimals(config), BigNumber.ROUND_DOWN)
+    const positionUSD = amountTokenToSell.multipliedBy(priceToken).decimalPlaces(DECIMAL_DEFAULT, BigNumber.ROUND_DOWN)
+
+    configClone.isPause = true
+
+    // Không còn token để bán → chỉ dừng
+    if (!positionUSD.gt(0)) {
+      return {
+        item: { price: priceToken } as History,
+        config: configClone,
+      }
+    }
+
+    // Simulation: không swap thật → dùng số USD ước tính sau slippage làm số thực nhận
+    const usdReceived = positionUSD
+      .multipliedBy(BigNumber(1).minus(BigNumber(config.slippageTolerance).dividedBy(100)))
+      .decimalPlaces(DECIMAL_DEFAULT, BigNumber.ROUND_DOWN)
+
+    configClone.capital = BigNumber(config.capital || '0')
+      .plus(usdReceived)
+      .decimalPlaces(DECIMAL_DEFAULT, BigNumber.ROUND_DOWN)
+      .toString()
+    configClone.amountToken = '0'
+    configClone.amountStable = '0'
+    configClone.lastHistoryPrice = priceToken
+
+    const DCARecord = {
+      price: priceToken,
+      isSell: true,
+      TH: TAKE_PROFIT_TH,
+      infoSwap: {
+        from: config.tokenInput,
+        to: 'USD',
+        amountIn: amountTokenToSell.toNumber(),
+        amountOut: usdReceived.toNumber(),
+      },
+    } as unknown as History
 
     return {
       item: DCARecord,
